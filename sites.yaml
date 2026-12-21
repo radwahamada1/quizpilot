@@ -1,0 +1,16 @@
+# The agent only acts on origins listed here. Anything else is refused.
+#
+# Adding a site is your statement that AI assistance is permitted there. The
+# agent can't check that for you. Pages that show exam, proctoring or "no AI"
+# notices stop the run even when the site is listed, and there is no override.
+#
+#   origin:              exact scheme + host + port, no wildcards (https, or http on localhost)
+#   path_prefixes:       optional; restricts the agent to parts of the site
+#   ai_permitted:        must be true
+#   basis:               why AI help is allowed here (kept in the run log)
+#   allow_final_submit:  true lets it press Submit/Finish; otherwise it stops there
+sites:
+  - origin: http://127.0.0.1:8765
+    ai_permitted: true
+    basis: Practice quiz that ships with this project
+    allow_final_submit: true

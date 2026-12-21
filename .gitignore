@@ -1,0 +1,14 @@
+.venv/
+.tmp/
+.profile/
+runs/
+__pycache__/
+.pytest_cache/
+node_modules/
+extension/dist-test*/
+extension/dist-live/
+.gemini-key
+*.key
+.env
+promo/footage/
+runs/

@@ -1,0 +1,6 @@
+anthropic>=2.23
+playwright>=1.66
+pydantic>=2.14
+PyYAML>=6.0
+pillow>=11
+pytest>=9
