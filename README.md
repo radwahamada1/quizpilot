@@ -18,13 +18,8 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/demo.gif" width="900" alt="Quizpilot answering a ten-question quiz on one long page, with a card for each answer in the side panel">
-  <br><sub>A real run, sped up slightly: Gemini answered all ten questions on this page correctly in about 15 seconds.</sub>
-</p>
-
-<p align="center">
-  <a href="https://github.com/radwahamada1/quizpilot/raw/main/promo/quizpilot-promo.mp4"><img src="docs/media/video-poster.jpg" width="720" alt="Play the Quizpilot demo video"></a>
-  <br><sub>The promo video, 52 seconds with sound. Also attached to the <a href="https://github.com/radwahamada1/quizpilot/releases/latest">latest release</a>.</sub>
+  <img src="docs/media/promo.webp" width="900" alt="Quizpilot demo: the logo, the one-paste setup, a real run answering six questions, and what it handles">
+  <br><sub>The demo plays here without sound. <a href="https://github.com/radwahamada1/quizpilot/raw/main/promo/quizpilot-promo.mp4">Download the version with sound</a> (MP4, 52 seconds).</sub>
 </p>
 
 ---
@@ -99,6 +94,11 @@ The key is free. Google never charges a free key; it only limits how many reques
 2. Click the **Quizpilot** button. The side panel opens.
 3. Press **This is practice and AI help is allowed. Start**.
 4. Keep the quiz tab in front while it works. It pauses if you switch tabs and carries on when you come back.
+
+<p align="center">
+  <img src="docs/media/demo.gif" width="860" alt="Quizpilot answering a ten-question quiz on one long page, with a card for each answer in the side panel">
+  <br><sub>A real run with real Gemini: all ten questions on one long page, answered correctly in about 15 seconds.</sub>
+</p>
 
 Before the final Submit it asks you first, unless you tick **Press the final Submit without asking me**. Press **Stop** at any time; your answers stay on the page.
 
