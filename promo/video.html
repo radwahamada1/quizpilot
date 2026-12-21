@@ -1,0 +1,377 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Quizpilot promo</title>
+<!--
+  The promo video, one frame at a time. render.py calls seek(t) for every frame and screenshots the page.
+  Nothing animates by itself: every style below is computed from t, so each render is identical.
+-->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0e0e11; font-family: 'Segoe UI', system-ui, sans-serif; color: #fff; }
+  .abs { position: absolute; }
+  .layer { position: absolute; inset: 0; }
+  #bg { background: #0e0e11; }
+  #glow1, #glow2 { position: absolute; width: 1400px; height: 1400px; border-radius: 50%; filter: blur(60px); }
+  #glow1 { background: radial-gradient(circle, rgba(232,85,61,.55), rgba(232,85,61,0) 62%); }
+  #glow2 { background: radial-gradient(circle, rgba(143,92,255,.35), rgba(143,92,255,0) 60%); }
+  #grid { background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+          background-size: 64px 64px; }
+  #vignette { background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.55)); pointer-events: none; }
+
+  /* S1 */
+  .word { position: absolute; top: 410px; font-size: 128px; font-weight: 700; letter-spacing: -2px; white-space: nowrap; }
+  #again { position: absolute; top: 600px; width: 100%; text-align: center; font-size: 46px; font-weight: 400; color: #b9b9c4; }
+
+  /* S2 */
+  #tile { position: absolute; left: 850px; top: 270px; width: 220px; height: 220px; border-radius: 52px;
+          background: linear-gradient(145deg, #f2694f, #e04a33); box-shadow: 0 30px 80px -20px rgba(232,85,61,.8); overflow: hidden; }
+  #tile svg { position: absolute; inset: 0; }
+  #sweep { position: absolute; top: -40px; width: 80px; height: 320px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: rotate(20deg); }
+  #ring { position: absolute; left: 960px; top: 380px; width: 10px; height: 10px; border-radius: 50%; border: 3px solid rgba(232,85,61,.9); }
+  #wordmark { position: absolute; top: 540px; width: 100%; text-align: center; font-size: 120px; font-weight: 700; letter-spacing: -3px; }
+  #wordmark span { display: inline-block; }
+  #tagline { position: absolute; top: 710px; width: 100%; text-align: center; font-size: 40px; color: #c9c9d3; }
+
+  /* shared */
+  .kicker { font-size: 24px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #f2694f; }
+  .h { font-size: 76px; font-weight: 700; letter-spacing: -1.5px; line-height: 1.05; }
+  .sub { font-size: 32px; color: #c2c2cc; line-height: 1.4; }
+  .window { position: absolute; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 50px 120px -30px rgba(0,0,0,.8), 0 0 0 1px rgba(255,255,255,.08); }
+  .window img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+
+  /* S3 */
+  #s3text { position: absolute; left: 150px; top: 250px; width: 760px; }
+  .chip { display: flex; align-items: center; gap: 22px; margin-top: 26px; font-size: 32px; color: #d9d9e0; }
+  .chip b { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: #2a2a31; color: #fff; flex: none; }
+  .chip.on b { background: #e8553d; box-shadow: 0 0 0 8px rgba(232,85,61,.22); }
+  #panel3 { left: 1060px; top: 80px; width: 430px; height: 924px; }
+  #ok3 { position: absolute; left: 1440px; top: 120px; width: 110px; height: 110px; border-radius: 50%; background: #2ea44f; display: grid; place-items: center; box-shadow: 0 20px 50px -10px rgba(46,164,79,.8); }
+
+  /* S4 */
+  #browser { position: absolute; left: 110px; top: 120px; width: 1700px; height: 860px; border-radius: 18px; overflow: hidden; background: #1b1b20;
+             box-shadow: 0 60px 140px -30px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.08); }
+  #bar { height: 52px; background: #26262c; display: flex; align-items: center; gap: 10px; padding: 0 22px; }
+  #bar i { width: 14px; height: 14px; border-radius: 50%; display: block; }
+  #url { margin-left: 24px; flex: 1; height: 32px; border-radius: 16px; background: #1b1b20; color: #a0a0aa; font-size: 17px; display: flex; align-items: center; padding: 0 18px; }
+  #ext { width: 30px; height: 30px; border-radius: 8px; background: #e8553d; }
+  #quizv { position: absolute; left: 0; top: 52px; width: 1262px; height: 808px; overflow: hidden; }
+  #quizv img { width: 1262px; }
+  #panelv { position: absolute; left: 1268px; top: 52px; width: 432px; height: 808px; overflow: hidden; background: #fff; }
+  #panelv img { width: 432px; }
+  #title4 { position: absolute; left: 110px; top: 44px; display: flex; gap: 18px; align-items: baseline; }
+  #caption { position: absolute; left: 50%; top: 1000px; transform: translateX(-50%); padding: 14px 34px; border-radius: 40px; background: rgba(20,20,24,.85);
+             border: 1px solid rgba(255,255,255,.12); font-size: 30px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(8px); }
+  #caption em { font-style: normal; color: #f2694f; margin-right: 14px; }
+  #counter { position: absolute; left: 1560px; top: 34px; font-size: 26px; color: #c2c2cc; }
+  #counter b { font-size: 44px; color: #fff; }
+  .bubble { position: absolute; left: 1290px; padding: 16px 22px; border-radius: 16px; background: #fff; color: #1d2433; font-size: 22px;
+            box-shadow: 0 24px 60px -12px rgba(0,0,0,.6); white-space: nowrap; border-left: 6px solid #e8553d; }
+  .bubble small { display: block; font-size: 16px; color: #6b7080; margin-top: 4px; }
+  #score { position: absolute; left: 530px; top: 340px; width: 420px; height: 420px; border-radius: 50%; background: #e8553d; display: grid; place-items: center;
+           text-align: center; box-shadow: 0 40px 100px -20px rgba(232,85,61,.9); }
+  #score > div > div { font-size: 136px; font-weight: 800; line-height: 1; letter-spacing: -4px; }
+  #score p { font-size: 26px; margin-top: 14px; font-weight: 600; }
+  .confetti { position: absolute; width: 14px; height: 22px; border-radius: 3px; }
+
+  /* S5 */
+  #s5head { position: absolute; top: 110px; width: 100%; text-align: center; }
+  .tile { position: absolute; width: 500px; height: 330px; border-radius: 26px; background: linear-gradient(160deg, #1f1f26, #17171c);
+          border: 1px solid rgba(255,255,255,.08); padding: 40px; overflow: hidden; }
+  .tile svg { width: 84px; height: 84px; }
+  .tile h3 { font-size: 34px; margin-top: 22px; }
+  .tile p { font-size: 23px; color: #b4b4bf; margin-top: 10px; line-height: 1.4; }
+  .tile .shine { position: absolute; top: 0; width: 160px; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent); }
+
+  /* S6 */
+  #endlogo { position: absolute; left: 900px; top: 250px; width: 120px; height: 120px; border-radius: 30px; background: linear-gradient(145deg, #f2694f, #e04a33); }
+  #endname { position: absolute; top: 400px; width: 100%; text-align: center; font-size: 110px; font-weight: 700; letter-spacing: -3px; }
+  #endline { position: absolute; top: 550px; width: 100%; text-align: center; font-size: 40px; color: #d0d0d8; }
+  #steps6 { position: absolute; top: 650px; width: 100%; display: flex; justify-content: center; gap: 26px; }
+  #steps6 div { padding: 18px 30px; border-radius: 16px; background: #1f1f26; border: 1px solid rgba(255,255,255,.1); font-size: 28px; }
+  #steps6 b { color: #f2694f; margin-right: 10px; }
+  #url6 { position: absolute; top: 800px; width: 100%; text-align: center; font-size: 30px; color: #9c9ca8; letter-spacing: .02em; }
+  #wipe { position: absolute; top: -200px; width: 900px; height: 1500px; background: #e8553d; transform: skewX(-14deg); }
+  #black { background: #000; }
+</style>
+
+<div id="bg" class="layer">
+  <div id="glow1"></div><div id="glow2"></div>
+  <div id="grid" class="layer"></div>
+</div>
+
+<!-- S1: the chore -->
+<div id="s1" class="layer">
+  <div class="word" id="w0">Read.</div><div class="word" id="w1">Pick.</div><div class="word" id="w2">Click.</div><div class="word" id="w3">Next.</div>
+  <div id="again">Question after question, quiz after quiz.</div>
+</div>
+
+<!-- S2: logo reveal -->
+<div id="s2" class="layer">
+  <div id="ring"></div>
+  <div id="tile">
+    <svg viewBox="0 0 128 128"><g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+      <path id="c1" d="M26 30 L58 64 L26 98" pathLength="1" stroke-dasharray="1"/>
+      <path id="c2" d="M66 30 L98 64 L66 98" pathLength="1" stroke-dasharray="1"/></g></svg>
+    <div id="sweep"></div>
+  </div>
+  <div id="wordmark"></div>
+  <div id="tagline">Works through practice quizzes with you, one click at a time.</div>
+</div>
+
+<!-- S3: setup -->
+<div id="s3" class="layer">
+  <div id="s3text">
+    <div class="kicker">Set up once</div>
+    <div class="h" style="margin-top:18px">Paste a free key.<br>That's the whole setup.</div>
+    <div class="chip" id="k1"><b>1</b>Get a free Gemini key from Google</div>
+    <div class="chip" id="k2"><b>2</b>Paste it into the panel</div>
+    <div class="chip" id="k3"><b>3</b>Google checks it, it saves itself</div>
+  </div>
+  <div class="window" id="panel3"><img id="img3"></div>
+  <div id="ok3"><svg width="60" height="60" viewBox="0 0 24 24"><path id="tick3" d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/></svg></div>
+</div>
+
+<!-- S4: the real run -->
+<div id="s4" class="layer">
+  <div id="title4"><span class="kicker">A real run</span><span style="font-size:34px;font-weight:600">The real extension, clicking the real page.</span></div>
+  <div id="counter"><b id="cn">0</b> / 6 answered</div>
+  <div id="browser">
+    <div id="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>
+      <div id="url">practice-quiz.local / chapter-3</div><div id="ext"></div></div>
+    <div id="quizv"><img id="imgq"></div>
+    <div id="panelv"><img id="imgp"></div>
+  </div>
+  <div id="bubbles"></div>
+  <div id="caption"><em id="capn">01</em><span id="capt"></span></div>
+  <div id="score"><div><div>6/6</div><p>answered and checked</p></div></div>
+  <div id="confetti"></div>
+</div>
+
+<!-- S5: features -->
+<div id="s5" class="layer">
+  <div id="s5head"><div class="kicker">What it handles</div><div class="h" style="margin-top:16px">Built for the quizzes you actually get.</div></div>
+  <div id="tiles"></div>
+</div>
+
+<!-- S6: end card -->
+<div id="s6" class="layer">
+  <div id="endlogo"><svg viewBox="0 0 128 128" width="120" height="120"><g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 30 L58 64 L26 98"/><path d="M66 30 L98 64 L66 98"/></g></svg></div>
+  <div id="endname">Quizpilot</div>
+  <div id="endline">Free. Runs in your own Chrome. Ready in two minutes.</div>
+  <div id="steps6"><div><b>1</b>Load it in Chrome</div><div><b>2</b>Paste your free key</div><div><b>3</b>Open a quiz, press Start</div></div>
+  <div id="url6">github.com/radwahamada1/quizpilot</div>
+</div>
+
+<div id="wipe"></div>
+<div id="vignette" class="layer"></div>
+<div id="black" class="layer"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const p = (t, a, b) => clamp((t - a) / (b - a));                        // progress of t through [a, b]
+const outCubic = (x) => 1 - Math.pow(1 - x, 3);
+const inOut = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = (x) => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+const show = (el, o) => { el.style.opacity = o; el.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; };
+// fade in over [a, a+d], out over [b-d2, b]
+const window_ = (t, a, b, d = .5, d2 = .5) => Math.min(p(t, a, a + d), 1 - p(t, b - d2, b));
+
+// Scene boundaries (seconds). render.py fills DATA with footage frame lists and card times before the first seek.
+const S = { s1: [0, 5], s2: [5, 10], s3: [10, 16.5], s4: [16.5, 37.5], s5: [37.5, 45], s6: [45, 52] };
+let DATA = null;
+
+function frameAt(track, ft) {  // newest footage frame at footage time ft
+  const fr = DATA.tracks[track];
+  let lo = 0, hi = fr.length - 1;
+  if (ft <= fr[0].t) return fr[0].file;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (fr[m].t <= ft) lo = m; else hi = m - 1; }
+  return fr[lo].file;
+}
+const pending = [];
+function setImg(img, src) { if (img.getAttribute('src') !== src) { img.src = src; pending.push(img.decode().catch(() => {})); } }
+
+// ---- build once ----
+'Quizpilot'.split('').forEach(ch => { const s = document.createElement('span'); s.textContent = ch; $('wordmark').append(s); });
+const TILES = [
+  ['Long pages', 'Scrolls down and back up, and never submits with a question left blank.',
+   '<path d="M20 8h28l14 14v54H20z"/><path d="M48 8v14h14"/><path d="M41 34v26M33 52l8 8 8-8M33 42l8-8 8 8" />'],
+  ['Checks every click', 'Reads the page again after each answer to confirm it registered.',
+   '<circle cx="41" cy="41" r="31"/><path d="M27 42l10 10 19-21"/>'],
+  ['Stops on exams', 'Sees "no AI" and exam notices in English and Arabic, and stops.',
+   '<path d="M41 8l28 11v20c0 18-12 30-28 36C25 69 13 57 13 39V19z"/><path d="M41 28v18M41 55v1"/>'],
+  ['English and Arabic', 'The whole panel, and the answers, in your language.',
+   '<path d="M10 62L24 22l14 40M15 48h18"/><path d="M52 30c6 0 14 2 14 10s-8 12-14 12M60 52v14M48 66h22"/>'],
+  ['Keeps a summary', 'Every answer with its reason. Copy it or save it as a file.',
+   '<path d="M20 8h28l14 14v54H20z"/><path d="M30 36h22M30 46h22M30 56h14"/>'],
+  ['Free to use', 'Your own free Gemini key. No account with us, no server in between.',
+   '<circle cx="26" cy="41" r="14"/><path d="M40 41h32M62 41v12M70 41v8"/>'],
+];
+TILES.forEach(([h, d, icon], i) => {
+  const el = document.createElement('div');
+  el.className = 'tile'; el.id = 'tile' + i;
+  el.style.left = (190 + (i % 3) * 530) + 'px'; el.style.top = (330 + Math.floor(i / 3) * 360) + 'px';
+  el.innerHTML = `<svg viewBox="0 0 82 82"><g fill="none" stroke="#f2694f" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">${icon}</g></svg><h3>${h}</h3><p>${d}</p><div class="shine"></div>`;
+  el.querySelectorAll('path,circle').forEach(n => { n.setAttribute('pathLength', '1'); n.setAttribute('stroke-dasharray', '1'); });
+  $('tiles').append(el);
+});
+const COLORS = ['#f2694f', '#ffffff', '#ffc857', '#8f5cff', '#2ea44f'];
+const CONF = Array.from({ length: 70 }, (_, i) => {
+  const el = document.createElement('div'); el.className = 'confetti'; el.style.background = COLORS[i % 5]; $('confetti').append(el);
+  const r = (k) => { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); };
+  return { el, a: r(1) * Math.PI * 2, v: 500 + r(2) * 700, spin: (r(3) - .5) * 1400, up: 300 + r(4) * 500 };
+});
+const CAPS = ['Reads the question and its choices', 'Understands pictures, not just text', 'Searches the web when it isn\'t sure',
+  'Selects every correct option', 'Picks from dropdowns', 'Types the answer in'];
+
+function seek(t) {
+  pending.length = 0;
+  // background: drifting glows
+  $('glow1').style.transform = `translate(${-200 + Math.sin(t * .23) * 260}px, ${-500 + Math.cos(t * .17) * 160}px)`;
+  $('glow2').style.transform = `translate(${900 + Math.cos(t * .19) * 300}px, ${100 + Math.sin(t * .21) * 200}px)`;
+  $('grid').style.transform = `translateY(${-(t * 12) % 64}px)`;
+
+  // ---- S1 ----
+  const s1 = window_(t, 0, 5, .2, .5);
+  show($('s1'), s1);
+  const xs = [250, 660, 1010, 1400];
+  for (let i = 0; i < 4; i++) {
+    const a = .35 + i * .5, k = p(t, a, a + .28), el = $('w' + i);
+    el.style.left = xs[i] + 'px';
+    el.style.opacity = k;
+    el.style.transform = `translateY(${(1 - outCubic(k)) * 60}px) scale(${lerp(1.35, 1, outCubic(k))})`;
+    el.style.filter = `blur(${(1 - k) * 12}px)`;
+    el.style.color = (t > a + .3 && t < a + .55) ? '#f2694f' : '#fff';
+  }
+  const ag = p(t, 2.6, 3.2);
+  $('again').style.opacity = ag;
+  $('again').style.transform = `translateY(${(1 - outCubic(ag)) * 30}px)`;
+  $('s1').style.transform = `scale(${1 + p(t, 4.3, 5) * .15})`;
+  $('s1').style.filter = `blur(${p(t, 4.4, 5) * 14}px)`;
+
+  // ---- S2 ----
+  show($('s2'), window_(t, 4.85, 10, .2, .45));
+  const pop = p(t, 5.05, 5.75);
+  $('tile').style.transform = `scale(${t < 5.05 ? 0 : back(pop)}) rotate(${(1 - outCubic(pop)) * -25}deg)`;
+  $('c1').style.strokeDashoffset = 1 - inOut(p(t, 5.6, 6.15));
+  $('c2').style.strokeDashoffset = 1 - inOut(p(t, 5.85, 6.4));
+  $('sweep').style.left = lerp(-140, 300, p(t, 6.5, 7.1)) + 'px';
+  const rg = p(t, 5.15, 6.1);
+  $('ring').style.transform = `translate(-50%,-50%) scale(${1 + outCubic(rg) * 60})`;
+  $('ring').style.opacity = rg > 0 && rg < 1 ? (1 - rg) : 0;
+  [...$('wordmark').children].forEach((s, i) => {
+    const k = p(t, 6.3 + i * .06, 6.75 + i * .06);
+    s.style.opacity = k; s.style.transform = `translateY(${(1 - outCubic(k)) * 70}px)`;
+  });
+  const tg = p(t, 7.5, 8.1);
+  $('tagline').style.opacity = tg; $('tagline').style.transform = `translateY(${(1 - outCubic(tg)) * 24}px)`;
+  const out2 = p(t, 9.3, 10);
+  $('s2').style.transform = `scale(${1 + inOut(out2) * .5})`;
+  $('s2').style.filter = `blur(${out2 * 16}px)`;
+
+  // wipe between S2 and S3, and between S5 and S6
+  const wipe = (a) => lerp(-1300, 2400, inOut(p(t, a - .45, a + .45)));
+  $('wipe').style.left = (t < 12 ? wipe(10) : wipe(45)) + 'px';
+
+  // ---- S3 ----
+  show($('s3'), window_(t, 9.9, 16.5, .3, .4));
+  const m = DATA.marks, ready = m.setup_ready - m.setup_type;
+  let ft = -1.0 + (t - 10);                                    // footage seconds since the key started being typed
+  const hold = ready - .25;                                    // freeze on "Google accepted the key" for 1.3 s
+  if (ft > hold) ft = Math.max(hold, ft - 1.3);
+  setImg($('img3'), 'footage/setup/' + frameAt('setup', m.setup_type + ft));
+  const pin = p(t, 10.1, 11);
+  $('panel3').style.transform = `perspective(1600px) translateX(${(1 - outCubic(pin)) * 500}px) rotateY(${lerp(-28, -8, outCubic(pin))}deg) translateY(${Math.sin(t * .8) * 6}px)`;
+  $('panel3').style.opacity = pin;
+  const tx = p(t, 10.3, 10.9);
+  $('s3text').style.opacity = tx; $('s3text').style.transform = `translateX(${(1 - outCubic(tx)) * -60}px)`;
+  const tTyped = 10 + 1.0, tChk = 10 + 1.0 + (m.setup_check - m.setup_type), tOk = 10 + 1.0 + hold;
+  [[1, 10.7], [2, tTyped], [3, tChk]].forEach(([n, at], i) => {
+    const el = $('k' + n), k = p(t, at, at + .3);
+    el.classList.toggle('on', t >= at);
+    el.style.opacity = lerp(.35, 1, k);
+    el.style.transform = `translateX(${(t >= at && t < at + .3) ? Math.sin(p(t, at, at + .3) * Math.PI) * 14 : 0}px)`;
+  });
+  const okk = p(t, tOk, tOk + .45);
+  $('ok3').style.transform = `scale(${t < tOk ? 0 : back(okk)})`;
+  $('tick3').style.strokeDashoffset = 1 - p(t, tOk + .2, tOk + .6);
+
+  // ---- S4 ----
+  const S4 = 16.5, lead = 1.0;
+  show($('s4'), window_(t, 16.4, 37.6, .5, .5));
+  const run0 = m.run_start;
+  const f4 = run0 - lead + (t - S4);
+  setImg($('imgq'), 'footage/run_quiz/' + frameAt('run_quiz', f4));
+  setImg($('imgp'), 'footage/run_panel/' + frameAt('run_panel', f4));
+  const bin = p(t, 16.5, 17.4);
+  $('browser').style.transform = `perspective(2000px) rotateX(${(1 - outCubic(bin)) * 18}deg) scale(${lerp(.86, 1, outCubic(bin)) * (1 + p(t, 17.4, 36) * .03)})`;
+  $('browser').style.opacity = bin;
+  $('title4').style.opacity = p(t, 17, 17.6);
+  const cardT = DATA.cards.map(c => S4 + lead + (c.t - run0));
+  const doneT = S4 + lead + (m.run_done - run0);
+  const n = cardT.filter(c => t >= c).length;
+  $('cn').textContent = n;
+  $('cn').style.color = n && t - cardT[n - 1] < .4 ? '#f2694f' : '#fff';
+  $('counter').style.opacity = p(t, 17, 17.6);
+  // caption follows the question being worked on
+  const qi = Math.min(5, cardT.filter(c => t >= c - 1.4).length);
+  const capT = qi ? cardT[qi - 1] - 1.4 : 17.6;
+  const cap = p(t, capT, capT + .35);
+  $('capn').textContent = String(Math.max(1, qi)).padStart(2, '0');
+  $('capt').textContent = CAPS[Math.max(0, qi - 1)];
+  $('caption').style.opacity = Math.min(p(t, 17.6, 18), 1 - p(t, doneT - .2, doneT + .2));
+  $('caption').style.transform = `translateX(-50%) translateY(${(1 - outCubic(cap)) * 20}px)`;
+  // a bubble pops beside the panel for each new answer
+  const bubbles = $('bubbles');
+  while (bubbles.children.length < DATA.cards.length) bubbles.append(Object.assign(document.createElement('div'), { className: 'bubble' }));
+  DATA.cards.forEach((c, i) => {
+    const el = bubbles.children[i], k = p(t, cardT[i], cardT[i] + .45), life = 1 - p(t, cardT[i] + 1.9, cardT[i] + 2.3);
+    el.innerHTML = `Answered: <b>${c.a}</b><small>${c.q}</small>`;
+    el.style.top = '760px';
+    el.style.opacity = t < cardT[i] ? 0 : Math.min(k * 2, life);
+    el.style.transform = `translate(${-420 + (1 - outCubic(k)) * 60}px, ${(1 - back(k)) * 40}px) scale(${lerp(.8, 1, back(k))})`;
+  });
+  // the finish: score badge and confetti
+  const sc = p(t, doneT + .1, doneT + .7);
+  $('score').style.transform = `scale(${t < doneT + .1 ? 0 : back(sc)})`;
+  $('score').style.opacity = 1 - p(t, 37, 37.5);
+  CONF.forEach(c => {
+    const e = t - (doneT + .15);
+    if (e < 0 || e > 2.4) { c.el.style.opacity = 0; return; }
+    const x = 740 + Math.cos(c.a) * c.v * e, y = 560 + Math.sin(c.a) * c.v * e * .7 - c.up * e + 900 * e * e;
+    c.el.style.opacity = 1 - p(e, 1.6, 2.4);
+    c.el.style.transform = `translate(${x}px, ${y}px) rotate(${c.spin * e}deg)`;
+  });
+
+  // ---- S5 ----
+  show($('s5'), window_(t, 37.4, 45, .4, .3));
+  const h5 = p(t, 37.6, 38.2);
+  $('s5head').style.opacity = h5; $('s5head').style.transform = `translateY(${(1 - outCubic(h5)) * 30}px)`;
+  TILES.forEach((_, i) => {
+    const a = 38.1 + i * .22, k = p(t, a, a + .55), el = $('tile' + i);
+    el.style.opacity = k;
+    el.style.transform = `translateY(${(1 - outCubic(k)) * 80}px) scale(${lerp(.94, 1, outCubic(k))})`;
+    el.querySelectorAll('path,circle').forEach((n, j) => n.style.strokeDashoffset = 1 - inOut(p(t, a + .25 + j * .12, a + .75 + j * .12)));
+    el.querySelector('.shine').style.left = lerp(-200, 560, p(t, 41.6 + i * .18, 42.3 + i * .18)) + 'px';
+  });
+
+  // ---- S6 ----
+  show($('s6'), p(t, 45.1, 45.4));
+  const l6 = p(t, 45.3, 45.9);
+  $('endlogo').style.transform = `scale(${t < 45.3 ? 0 : back(l6)})`;
+  const n6 = p(t, 45.6, 46.2);
+  $('endname').style.opacity = n6; $('endname').style.transform = `translateY(${(1 - outCubic(n6)) * 40}px)`;
+  const e6 = p(t, 46.2, 46.8);
+  $('endline').style.opacity = e6; $('endline').style.transform = `translateY(${(1 - outCubic(e6)) * 24}px)`;
+  [...$('steps6').children].forEach((el, i) => {
+    const k = p(t, 47 + i * .3, 47.5 + i * .3);
+    el.style.opacity = k; el.style.transform = `translateY(${(1 - back(k)) * 30}px)`;
+  });
+  $('url6').style.opacity = p(t, 48.3, 48.9);
+
+  show($('black'), Math.max(1 - p(t, 0, .25), p(t, 51.3, 52)));
+  return Promise.all(pending);
+}
+</script>

@@ -22,6 +22,11 @@
   <br><sub>A real run, sped up slightly: Gemini answered all ten questions on this page correctly in about 15 seconds.</sub>
 </p>
 
+<p align="center">
+  <a href="https://github.com/radwahamada1/quizpilot/raw/main/promo/quizpilot-promo.mp4"><img src="docs/media/video-poster.jpg" width="720" alt="Play the Quizpilot demo video"></a>
+  <br><sub>The promo video, 52 seconds with sound. Also attached to the <a href="https://github.com/radwahamada1/quizpilot/releases/latest">latest release</a>.</sub>
+</p>
+
 ---
 
 ## What it does

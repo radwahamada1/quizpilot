@@ -68,6 +68,8 @@ NICE = {  # what the stand-in "Gemini" says for each demo question
 
 def answer(text, searched):
     time.sleep(1.1)  # thinking time, so the footage breathes
+    if "You scored" in text:  # the styled page shows the "Results" heading in capitals, which scripted() doesn't expect
+        return {**scripted("Results " + text, searched), "reasoning": re.search(r"You scored.*?\.", text).group(0)}
     d = scripted(text, searched)
     if d["status"] == "question" and d["question"] in NICE:
         q, a, c, why = NICE[d["question"]]
@@ -94,7 +96,7 @@ class Api(ThreadingHTTPServer):
 
         def do_GET(self):  # the key check
             time.sleep(0.9)
-            self.send({"models": [{"name": "models/gemini-helium"}]})
+            self.send({"models": [{"name": "models/gemini-3.5-flash-lite"}]})
 
         def do_POST(self):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -169,7 +171,7 @@ def main():
         panel.wait_for_timeout(1200)
         marks["setup_type"] = clock()
         panel.click("#key")
-        panel.keyboard.type("AIzaSyD4demo7Kq2Ld9Xw3Vn8Rt5Pz1Mb6Hc0Jf", delay=28)
+        panel.keyboard.type("AIzaSyD4demo7Kq2Ld9Xw3Vn8Rt5Pz1Mb6Hc0Jf", delay=28)  # a made-up key, the stand-in accepts it
         panel.wait_for_timeout(400)
         marks["setup_check"] = clock()
         panel.click("#check-key")
@@ -181,6 +183,10 @@ def main():
         # 2. A full run on the practice quiz, recording both the quiz tab and the panel.
         tab.bring_to_front()
         panel.check("#auto")
+        # Wall-clock time of every answer card, so captions and sounds can land on them.
+        panel.evaluate("""() => { window.__cards = []; new MutationObserver(m => { for (const r of m) for (const n of r.addedNodes)
+          if (n.tagName === 'ARTICLE') window.__cards.push({t: Date.now() / 1000, q: n.querySelector('.q')?.textContent,
+            a: n.querySelector('.a')?.textContent}); }).observe(document.getElementById('log'), {childList: true}); }""")
         rq, rp = Recorder(ctx, tab, "run_quiz"), Recorder(ctx, panel, "run_panel")
         tab.wait_for_timeout(1000)
         marks["run_start"] = clock()
@@ -189,10 +195,11 @@ def main():
         marks["run_done"] = clock()
         tab.wait_for_timeout(2000)
         tracks["run_quiz"], tracks["run_panel"] = rq.stop(), rp.stop()
+        cards = panel.evaluate("() => window.__cards")
         panel.screenshot(path=str(OUT / "panel_done.png"))
         ctx.close()
     shutil.rmtree(ext / "dist-test", ignore_errors=True)
-    (OUT / "footage.json").write_text(json.dumps({"marks": marks, "tracks": tracks}, indent=1))
+    (OUT / "footage.json").write_text(json.dumps({"marks": marks, "tracks": tracks, "cards": cards}, indent=1))
     print({k: len(v) for k, v in tracks.items()}, {k: round(v - marks["setup_type"], 2) for k, v in marks.items()})
 
 
