@@ -18,7 +18,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/promo.webp" width="900" alt="Quizpilot demo: the logo, the one-paste setup, a real run answering six questions, and what it handles">
+  <img src="docs/media/promo.webp" width="100%" alt="Quizpilot demo: the logo, the one-paste setup, a real run answering six questions, and what it handles">
   <br><sub>The demo plays here without sound. <a href="https://github.com/radwahamada1/quizpilot/raw/main/promo/quizpilot-promo.mp4">Download the version with sound</a> (MP4, 52 seconds).</sub>
 </p>
 
